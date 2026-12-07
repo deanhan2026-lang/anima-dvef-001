@@ -2,8 +2,15 @@ name: verify
 
 on:
   push:
+    paths:
+      - '**'
   pull_request:
   workflow_dispatch:
+
+# 连续推送时只保留最新一次运行，避免排队触发一串 CI
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   recompute:
@@ -34,3 +41,14 @@ jobs:
 
       - name: 判定单元复算（真实事故脱敏样例，含逐条反向测试）
         run: python verify_cases.py --json cases/cases_v1.json
+
+      - name: 包内清单自校验（pip 安装形态）
+        run: |
+          cd anima_dvef
+          sha256sum -c MANIFEST.sha256
+
+      - name: pip 安装后复算（安装形态可用性）
+        run: |
+          python -m pip install --quiet .
+          cd /tmp && python -c "import anima_dvef, pathlib; print('anima_dvef OK ->', pathlib.Path(anima_dvef.__file__).parent)"
+          cd /tmp && python -m anima_dvef.verify_stdlib --vectors "$GITHUB_WORKSPACE/anima_dvef/vectors_v0.2.json" --reverse
