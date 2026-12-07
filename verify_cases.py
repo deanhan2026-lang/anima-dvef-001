@@ -28,7 +28,12 @@ import ed25519_pure  # noqa: E402
 from verify_stdlib import canonical, dg, judge3  # noqa: E402
 
 DOMAIN = "DVEF-001-v1"
-DEFAULT = os.path.join(HERE, "cases", "cases_v1.json")
+try:
+    # pip 安装后 cases 数据在 share/anima-dvef/cases/，用统一解析器定位
+    from anima_dvef_paths import resolve_data_file as _resolve_data_file
+    DEFAULT = _resolve_data_file(os.path.join("cases", "cases_v1.json"))
+except ImportError:
+    DEFAULT = os.path.join(HERE, "cases", "cases_v1.json")
 
 
 def sha_uri(obj):
@@ -100,6 +105,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", default=DEFAULT)
     a = ap.parse_args()
+
+    # 同 verify_stdlib：显式相对路径在 pip 安装场景下也要能找到
+    if not os.path.isfile(a.json):
+        try:
+            from anima_dvef_paths import resolve_data_file as _r
+            a.json = _r(os.path.join("cases", os.path.basename(a.json)))
+        except Exception:
+            pass  # 保持原始路径，让 open 抛出可读的错误
 
     doc = json.load(io.open(a.json, encoding="utf-8"))
     cases = doc["cases"]
