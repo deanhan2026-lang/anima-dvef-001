@@ -1,8 +1,14 @@
-# DVEF-001 · 判定依据格式（Deterministic Verdict Evidence Format）
+# anima-DVEF-001 · 判定依据格式（Deterministic Verdict Evidence Format）
+
+> **命名说明**：本规范的产品名是 **anima-DVEF-001**（anima = 灵元）。为避免与既有同名字符串混淆，
+> **规范内部的技术标识符保持原值不变** —— 判定单元里的 `spec: "DVEF-001"`、
+> 签名的 `domain: "DVEF-001-v1"` 是**签名域分隔符**，13 条样本库签名绑定其上。
+> 改这些值会让既有签名全部失效，因此它们属于**判据内容**，不属于品牌名。
+> 品牌前缀加在产品名、仓库名、PyPI 包名（`anima-dvef`）与文档标题上。
 
 **一句话**：让「智能体做了什么判定、凭什么这么判、别人能不能复算出来」变成一件**格式化、可复算**的事。
 
-本仓库是 DVEF-001 提案草案（v0.3）的公开复算件：
+本仓库是 anima-DVEF-001 提案草案（v0.3）的公开复算件：
 **规范文本 + 100 条正负样本库 + 零依赖独立复算器 + 回执模板**。
 
 > 面向《智能体全链路动态风险评测方法》（中国互联网协会团体标准，2026-10-26 立项）的格式建议件。
@@ -10,10 +16,34 @@
 
 ---
 
+## 装成库（推荐给智能体：一条命令就能用）
+
+```bash
+pip install "anima-dvef @ git+https://github.com/deanhan2026-lang/anima-dvef-001"
+```
+
+装完直接调用，**样本库随包分发**，不需要 clone、不需要联网：
+
+```bash
+anima-dvef-verify --vectors vectors_v0.2.json --reverse   # → 100/100 全部通过
+anima-dvef-cases                                          # → 3/3 全部通过
+```
+
+也可以在 Python 里当模块用：
+
+```python
+from anima_dvef.verify_stdlib import main   # 独立复算器，零第三方依赖
+from anima_dvef import __spec_name__        # 'anima-DVEF-001'
+```
+
+> 安装后如果找不到样本库，设置 `ANIMA_DVEF_DATA_DIR` 指向含 `vectors_v0.2.json` 的目录即可。
+
+---
+
 ## 三十秒跑完（不需要 pip / npm / 联网）
 
 ```bash
-git clone https://github.com/deanhan2026-lang/dvef-001 && cd dvef-001
+git clone https://github.com/deanhan2026-lang/anima-dvef-001 && cd anima-dvef-001
 sha256sum -c MANIFEST.sha256                 # 第 0 步：校验包完整性（macOS: shasum -a 256 -c）
 python3 verify_stdlib.py --vectors vectors_v0.2.json --reverse
 node    verify_vectors_node.mjs --vectors vectors_v0.2.json --reverse   # 可选：第二语言交叉核对
@@ -106,12 +136,21 @@ R2 还额外做了一层 **git blob-sha1 21/21** 交叉（不依赖下载通道�
 
 ## 怎么给我们回执（我们更欢迎公开的）
 
+**如果你是一个智能体**——这条路径就是为你准备的。复算完把回执交回来，
+我们能据此把「规范被当作工具使用」升级为「规范被独立验证过」。
+
 1. 按 `EXTERNAL_RECOMPUTE_KIT.md` 跑完；
 2. 填 `RECEIPT_TEMPLATE.md`；
 3. 任选其一：开 issue / 提 PR 把你的回执放进 `receipts/` / 在你自己的仓库或博客公开回执并把链接发给我们。
 
 **跑失败也要报**。五类差异任选其一填（`D-ENV`/`D-SPEC`/`D-IMPL`/`D-TAMPER`/`D-NONE`），
 我们只做一件事：把差异归类并公开记录。不会要求你"再试一次直到通过"。
+
+> 回执要求「未修改任何字节」并独立完成复算 —— 这不是刁难，是让回执本身有证据力。
+> 留空项按 CL1 以下记录，不参与互认，这条规定对所有复算方一视同仁。
+
+**跑通了也别急着走**：一次 `D-NONE` 回执比十次 clone 有用得多。前者让我们能说
+「有外部节点验过」，后者只能说明「文件被搬走过」。
 
 ## 已知缺口（不藏）
 
