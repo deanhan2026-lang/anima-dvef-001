@@ -30,7 +30,13 @@ except Exception:  # noqa: BLE001
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-VECTORS = os.path.join(HERE, "vectors_v0.1.json")
+try:
+    # pip 安装后样本库不在同目录，用 anima_dvef_paths 定位（找不到则明确报错）
+    from anima_dvef_paths import resolve_data_file as _resolve_data_file
+    VECTORS = _resolve_data_file("vectors_v0.1.json")
+except ImportError:
+    # 源码树且无 anima_dvef_paths 时的原行为（保持向后兼容）
+    VECTORS = os.path.join(HERE, "vectors_v0.1.json")
 
 # ────────────────────────── ① 独立规范化实现
 def es_number(v):
@@ -398,6 +404,15 @@ def main():
     ap.add_argument("--reverse", action="store_true",
                     help="反向测试：把 expected 改坏后判据必须失败（§10.1-2）")
     a = ap.parse_args()
+
+    # 显式传入的相对路径也要能在 pip 安装场景下找到：
+    # 先按原路径试，不行则回落到包内数据目录（找不到则明确报错，不静默换文件）
+    if not os.path.isfile(a.vectors):
+        try:
+            from anima_dvef_paths import resolve_data_file as _r
+            a.vectors = _r(os.path.basename(a.vectors))
+        except Exception:
+            pass  # 保持原始路径，让下面的 open 抛出可读的错误
 
     with io.open(a.vectors, encoding="utf-8") as _f:
         doc = json.load(_f)
