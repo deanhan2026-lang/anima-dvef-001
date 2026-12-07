@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anima-dvef"
+version = "0.3.0"
+description = "anima-DVEF-001 · Deterministic Verdict Evidence Format — 可复算的判定依据格式规范与独立复算器"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "灵元星辰科技（深圳）有限公司" }]
+keywords = [
+    "anima-dvef", "dvef", "ai-agent", "ai-safety",
+    "verifiable-compute", "deterministic", "specification",
+    "audit-trail", "independent-verification",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# 零第三方运行时依赖 — 这是规范的核心承诺，任何依赖都会破坏「独立复算」的可信度
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/deanhan2026-lang/anima-dvef-001"
+Repository = "https://github.com/deanhan2026-lang/anima-dvef-001"
+"复算回执" = "https://github.com/deanhan2026-lang/anima-dvef-001/tree/main/receipts"
+
+[project.scripts]
+anima-dvef-verify = "anima_dvef.verify_stdlib:main"
+anima-dvef-cases = "anima_dvef.verify_cases:main"
+
+[tool.setuptools]
+packages = ["anima_dvef"]
+
+[tool.setuptools.package-data]
+# 样本库与规范文本随包分发 —— pip 装完就能跑，不依赖仓库根目录
+anima_dvef = [
+    "vectors_v0.1.json",
+    "vectors_v0.2.json",
+    "cases/*.json",
+    "MANIFEST.sha256",
+    "RECEIPT_TEMPLATE.md",
+    "*.md",
+]
